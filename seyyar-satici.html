@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Seyyar Satıcı Problemi</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f9ca24 0%, #f0932b 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+
+        h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .back-btn {
+            display: inline-block;
+            padding: 10px 20px;
+            background: white;
+            color: #f9ca24;
+            text-decoration: none;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            font-weight: bold;
+        }
+
+        .back-btn:hover {
+            background: #f0f0f0;
+        }
+
+        .instructions {
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .game-area {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .map-container {
+            position: relative;
+            width: 100%;
+            height: 500px;
+            background: #f8f9fa;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+
+        .city {
+            position: absolute;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 1.5em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.2);
+            z-index: 10;
+            user-select: none;
+        }
+
+        .city:hover {
+            transform: scale(1.2);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+
+        .city.start {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a6f 100%);
+        }
+
+        .city.visited {
+            background: linear-gradient(135deg, #00b894 0%, #00cec9 100%);
+        }
+
+        .city.current {
+            background: linear-gradient(135deg, #ffd93d 0%, #ffc107 100%);
+            animation: pulse 1s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.15); }
+        }
+
+        .path-svg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+        }
+
+        .controls {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-top: 20px;
+        }
+
+        .control-btn {
+            padding: 15px 30px;
+            background: #f9ca24;
+            color: #333;
+            border: none;
+            border-radius: 10px;
+            font-size: 1em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .control-btn:hover {
+            background: #f0932b;
+            transform: translateY(-2px);
+        }
+
+        .control-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .status {
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .stat {
+            padding: 10px;
+            background: #f8f9fa;
+            border-radius: 10px;
+        }
+
+        .stat-label {
+            font-size: 0.9em;
+            color: #666;
+            margin-bottom: 5px;
+        }
+
+        .stat-value {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .message {
+            font-size: 1.1em;
+            color: #666;
+            margin-top: 15px;
+        }
+
+        .message.success {
+            color: #28a745;
+            font-weight: bold;
+            font-size: 1.3em;
+        }
+
+        .route-list {
+            margin-top: 15px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            text-align: left;
+        }
+
+        .route-item {
+            display: inline-block;
+            padding: 5px 10px;
+            margin: 5px;
+            background: white;
+            border-radius: 5px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <a href="index.html" class="back-btn">← Ana Menü</a>
+        
+        <div class="header">
+            <h1>🚗 Seyyar Satıcı Problemi 🗺️</h1>
+        </div>
+
+        <div class="instructions">
+            <h3>📋 Oyun Kuralları:</h3>
+            <p>• A şehrinden başlayarak tüm şehirleri ziyaret et.</p>
+            <p>• Her şehri sadece bir kez ziyaret edebilirsin.</p>
+            <p>• Sonunda tekrar A şehrine dön.</p>
+            <p>• <strong>Hedef:</strong> En kısa toplam mesafeyi bul!</p>
+        </div>
+
+        <div class="game-area">
+            <div class="map-container" id="map">
+                <svg class="path-svg" id="pathSvg"></svg>
+            </div>
+
+            <div class="controls">
+                <button class="control-btn" onclick="startRoute()">🚀 Rotayı Başlat</button>
+                <button class="control-btn" onclick="findBestRoute()">🤖 En İyi Rotayı Bul</button>
+                <button class="control-btn" onclick="reset()">🔄 Sıfırla</button>
+            </div>
+        </div>
+
+        <div class="status">
+            <div class="stats">
+                <div class="stat">
+                    <div class="stat-label">Ziyaret Edilen</div>
+                    <div class="stat-value" id="visitedCount">0/8</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-label">Toplam Mesafe</div>
+                    <div class="stat-value" id="totalDistance">0 km</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-label">En İyi Mesafe</div>
+                    <div class="stat-value" id="bestDistance">-</div>
+                </div>
+            </div>
+            <div class="message" id="message">Şehirlere tıklayarak rota oluştur veya "En İyi Rotayı Bul" butonuna tıkla!</div>
+            <div class="route-list" id="routeList"></div>
+        </div>
+
+        <div class="footer">
+            <h3>📚 Proje Hakkında</h3>
+            <div class="footer-divider"></div>
+            
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h4>🏫 Okul</h4>
+                    <p class="school-info">Kariyer Koleji</p>
+                    <p class="school-info">İlköğretim Kampüsü</p>
+                    <p>Yeni Batı, Erciyes Cd. No:35/A</p>
+                    <p>06370 Yenimahalle/Ankara</p>
+                    <p>☎️ (0312) 552 12 06</p>
+                </div>
+
+                <div class="footer-section">
+                    <h4>👩‍🏫 Ders Bilgileri</h4>
+                    <p><strong>Ders:</strong> AIB (Yapay Zeka)</p>
+                    <p><strong>Öğretmen:</strong></p>
+                    <p class="teacher-name">Şebnem Ayan</p>
+                </div>
+
+                <div class="footer-section">
+                    <h4>🎯 Proje Amacı</h4>
+                    <p>Bu oyunlar, klasik yapay zeka problemlerini interaktif ve eğlenceli bir şekilde öğrenmek için geliştirilmiştir.</p>
+                    <p>Öğrenciler bu oyunlarla problem çözme, algoritmik düşünme ve planlama becerilerini geliştirir.</p>
+                </div>
+            </div>
+
+            <div class="footer-divider"></div>
+            <p class="footer-note">
+                Bu eğitim materyali Kariyer Koleji AIB dersi kapsamında hazırlanmıştır. 
+                Tüm oyunlar eğitim amaçlıdır ve ücretsiz kullanıma açıktır.
+            </p>
+        </div>
+    </div>
+
+    <script>
+        const cities = {
+            A: { x: 100, y: 250, name: 'A' },
+            B: { x: 250, y: 100, name: 'B' },
+            C: { x: 400, y: 150, name: 'C' },
+            D: { x: 550, y: 100, name: 'D' },
+            E: { x: 700, y: 200, name: 'E' },
+            F: { x: 650, y: 350, name: 'F' },
+            G: { x: 450, y: 400, name: 'G' },
+            H: { x: 250, y: 350, name: 'H' }
+        };
+
+        let route = [];
+        let started = false;
+        let completed = false;
+        let totalDistance = 0;
+        let bestDistance = Infinity;
+
+        function distance(city1, city2) {
+            const dx = cities[city1].x - cities[city2].x;
+            const dy = cities[city1].y - cities[city2].y;
+            return Math.sqrt(dx * dx + dy * dy);
+        }
+
+        function renderCities() {
+            const map = document.getElementById('map');
+            // Şehirleri temizle (SVG hariç)
+            const cityElements = map.querySelectorAll('.city');
+            cityElements.forEach(el => el.remove());
+
+            for (let key in cities) {
+                const city = cities[key];
+                const div = document.createElement('div');
+                div.className = 'city';
+                if (key === 'A') div.classList.add('start');
+                if (route.includes(key)) div.classList.add('visited');
+                if (route.length > 0 && route[route.length - 1] === key) {
+                    div.classList.add('current');
+                }
+                
+                div.style.left = (city.x - 30) + 'px';
+                div.style.top = (city.y - 30) + 'px';
+                div.textContent = key;
+                div.onclick = () => selectCity(key);
+                
+                map.appendChild(div);
+            }
+        }
+
+        function drawPaths() {
+            const svg = document.getElementById('pathSvg');
+            svg.innerHTML = '';
+
+            if (route.length < 2) return;
+
+            for (let i = 0; i < route.length - 1; i++) {
+                const city1 = cities[route[i]];
+                const city2 = cities[route[i + 1]];
+                
+                const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+                line.setAttribute('x1', city1.x);
+                line.setAttribute('y1', city1.y);
+                line.setAttribute('x2', city2.x);
+                line.setAttribute('y2', city2.y);
+                line.setAttribute('stroke', '#667eea');
+                line.setAttribute('stroke-width', '4');
+                line.setAttribute('stroke-linecap', 'round');
+                
+                svg.appendChild(line);
+            }
+
+            // Eğer tamamlandıysa son şehirden A'ya çizgi çiz
+            if (completed) {
+                const lastCity = cities[route[route.length - 1]];
+                const firstCity = cities['A'];
+                
+                const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+                line.setAttribute('x1', lastCity.x);
+                line.setAttribute('y1', lastCity.y);
+                line.setAttribute('x2', firstCity.x);
+                line.setAttribute('y2', firstCity.y);
+                line.setAttribute('stroke', '#00b894');
+                line.setAttribute('stroke-width', '4');
+                line.setAttribute('stroke-linecap', 'round');
+                line.setAttribute('stroke-dasharray', '10,5');
+                
+                svg.appendChild(line);
+            }
+        }
+
+        function startRoute() {
+            if (started) return;
+            started = true;
+            route = ['A'];
+            totalDistance = 0;
+            updateDisplay();
+            document.getElementById('message').textContent = 'Ziyaret etmek istediğin şehirlere sırayla tıkla!';
+        }
+
+        function selectCity(city) {
+            if (!started || completed) return;
+            
+            if (route.includes(city)) {
+                document.getElementById('message').textContent = 'Bu şehri zaten ziyaret ettin!';
+                return;
+            }
+
+            const lastCity = route[route.length - 1];
+            const dist = distance(lastCity, city);
+            totalDistance += dist;
+            
+            route.push(city);
+
+            if (route.length === 8) {
+                // Tüm şehirler ziyaret edildi, A'ya dön
+                const returnDist = distance(city, 'A');
+                totalDistance += returnDist;
+                completed = true;
+                
+                if (totalDistance < bestDistance) {
+                    bestDistance = totalDistance;
+                    document.getElementById('bestDistance').textContent = Math.round(bestDistance) + ' km';
+                }
+
+                document.getElementById('message').className = 'message success';
+                document.getElementById('message').textContent = 
+                    `🎉 Rotayı tamamladın! Toplam: ${Math.round(totalDistance)} km`;
+            }
+
+            updateDisplay();
+        }
+
+        function findBestRoute() {
+            document.getElementById('message').textContent = '🔍 En iyi rota hesaplanıyor...';
+            
+            // Tüm permütasyonları dene (A hariç)
+            const otherCities = Object.keys(cities).filter(c => c !== 'A');
+            let bestRoute = null;
+            let minDist = Infinity;
+
+            function permute(arr) {
+                if (arr.length <= 1) return [arr];
+                const result = [];
+                for (let i = 0; i < arr.length; i++) {
+                    const current = arr[i];
+                    const remaining = arr.slice(0, i).concat(arr.slice(i + 1));
+                    const perms = permute(remaining);
+                    for (let perm of perms) {
+                        result.push([current].concat(perm));
+                    }
+                }
+                return result;
+            }
+
+            const allPerms = permute(otherCities);
+            
+            for (let perm of allPerms) {
+                const testRoute = ['A'].concat(perm);
+                let dist = 0;
+                
+                for (let i = 0; i < testRoute.length - 1; i++) {
+                    dist += distance(testRoute[i], testRoute[i + 1]);
+                }
+                dist += distance(testRoute[testRoute.length - 1], 'A');
+                
+                if (dist < minDist) {
+                    minDist = dist;
+                    bestRoute = testRoute;
+                }
+            }
+
+            // En iyi rotayı göster
+            route = bestRoute;
+            totalDistance = minDist;
+            bestDistance = Math.min(bestDistance, minDist);
+            completed = true;
+            started = true;
+
+            document.getElementById('message').className = 'message success';
+            document.getElementById('message').textContent = 
+                `🤖 En iyi rota bulundu! Mesafe: ${Math.round(minDist)} km`;
+            
+            updateDisplay();
+        }
+
+        function updateDisplay() {
+            renderCities();
+            drawPaths();
+            
+            document.getElementById('visitedCount').textContent = `${route.length}/8`;
+            document.getElementById('totalDistance').textContent = Math.round(totalDistance) + ' km';
+            
+            if (route.length > 0) {
+                const routeText = route.map((city, idx) => 
+                    `<span class="route-item">${idx > 0 ? '→ ' : ''}${city}</span>`
+                ).join('');
+                const finalText = completed ? '<span class="route-item">→ A</span>' : '';
+                document.getElementById('routeList').innerHTML = 
+                    '<strong>Rota:</strong><br>' + routeText + finalText;
+            }
+        }
+
+        function reset() {
+            route = [];
+            started = false;
+            completed = false;
+            totalDistance = 0;
+            document.getElementById('message').className = 'message';
+            document.getElementById('message').textContent = 
+                'Şehirlere tıklayarak rota oluştur veya "En İyi Rotayı Bul" butonuna tıkla!';
+            document.getElementById('routeList').innerHTML = '';
+            updateDisplay();
+        }
+
+        // İlk render
+        renderCities();
+        updateDisplay();
+    </script>
+</body>
+</html>
+

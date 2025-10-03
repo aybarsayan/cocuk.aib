@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hanoi Kuleleri</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #00b894 0%, #00cec9 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+
+        h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .back-btn {
+            display: inline-block;
+            padding: 10px 20px;
+            background: white;
+            color: #00b894;
+            text-decoration: none;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            font-weight: bold;
+        }
+
+        .back-btn:hover {
+            background: #f0f0f0;
+        }
+
+        .instructions {
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .game-area {
+            background: white;
+            border-radius: 15px;
+            padding: 40px;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .towers-container {
+            display: flex;
+            justify-content: space-around;
+            align-items: flex-end;
+            min-height: 400px;
+            margin-bottom: 30px;
+            position: relative;
+        }
+
+        .tower {
+            display: flex;
+            flex-direction: column-reverse;
+            align-items: center;
+            width: 30%;
+            position: relative;
+        }
+
+        .tower-base {
+            width: 100%;
+            height: 20px;
+            background: #333;
+            border-radius: 10px;
+            margin-bottom: 10px;
+        }
+
+        .tower-pole {
+            width: 10px;
+            height: 300px;
+            background: #666;
+            position: absolute;
+            bottom: 30px;
+            border-radius: 5px;
+        }
+
+        .tower-label {
+            text-align: center;
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #333;
+            margin-top: 10px;
+        }
+
+        .disk-container {
+            position: absolute;
+            bottom: 30px;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .disk {
+            height: 30px;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.3);
+            user-select: none;
+        }
+
+        .disk:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.4);
+        }
+
+        .disk.selected {
+            transform: translateY(-20px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+        }
+
+        .disk-1 {
+            width: 60px;
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a6f 100%);
+        }
+
+        .disk-2 {
+            width: 100px;
+            background: linear-gradient(135deg, #4ecdc4 0%, #45b7d1 100%);
+        }
+
+        .disk-3 {
+            width: 140px;
+            background: linear-gradient(135deg, #ffd93d 0%, #ffc107 100%);
+        }
+
+        .controls {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .control-btn {
+            padding: 15px 30px;
+            background: #00b894;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .control-btn:hover {
+            background: #00a085;
+            transform: translateY(-2px);
+        }
+
+        .control-btn.solve {
+            background: #6c5ce7;
+        }
+
+        .control-btn.solve:hover {
+            background: #5f3dc4;
+        }
+
+        .status {
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .moves {
+            font-size: 1.2em;
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .message {
+            font-size: 1.1em;
+            color: #666;
+            margin-top: 10px;
+        }
+
+        .message.success {
+            color: #28a745;
+            font-weight: bold;
+            font-size: 1.5em;
+        }
+
+        .message.error {
+            color: #dc3545;
+            font-weight: bold;
+        }
+
+        .footer {
+            margin-top: 60px;
+            padding: 40px;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            text-align: center;
+        }
+
+        .footer h3 {
+            color: #00b894;
+            margin-bottom: 20px;
+            font-size: 1.5em;
+        }
+
+        .footer-content {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 30px;
+            margin-top: 20px;
+        }
+
+        .footer-section {
+            padding: 20px;
+        }
+
+        .footer-section h4 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 1.2em;
+        }
+
+        .footer-section p {
+            color: #666;
+            line-height: 1.8;
+            margin-bottom: 8px;
+        }
+
+        .school-info {
+            font-weight: 600;
+            color: #00b894;
+        }
+
+        .teacher-name {
+            font-size: 1.1em;
+            font-weight: bold;
+            color: #00cec9;
+        }
+
+        .footer-divider {
+            height: 2px;
+            background: linear-gradient(90deg, transparent, #00b894, transparent);
+            margin: 30px 0;
+        }
+
+        .footer-note {
+            font-style: italic;
+            color: #888;
+            margin-top: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .towers-container {
+                min-height: 300px;
+            }
+            .tower-pole {
+                height: 200px;
+            }
+            .disk {
+                height: 25px;
+            }
+            .footer {
+                padding: 30px 20px;
+            }
+            .footer-content {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <a href="index.html" class="back-btn">← Ana Menü</a>
+        
+        <div class="header">
+            <h1>🗼 Hanoi Kuleleri</h1>
+        </div>
+
+        <div class="instructions">
+            <h3>📋 Oyun Kuralları:</h3>
+            <p>• Tüm diskleri 1. çubuktan 2. çubuğa taşı.</p>
+            <p>• Bir seferde sadece bir disk hareket ettirilebilir.</p>
+            <p>• Büyük disk asla küçük diskin üzerine yerleştirilemez.</p>
+            <p>• 3. çubuğu ara çubuk olarak kullanabilirsin.</p>
+            <p>• <strong>Hedef:</strong> Minimum hamle ile tüm diskleri taşı!</p>
+        </div>
+
+        <div class="game-area">
+            <div class="towers-container">
+                <div class="tower" onclick="selectTower(0)">
+                    <div class="tower-base"></div>
+                    <div class="tower-pole"></div>
+                    <div class="disk-container" id="tower0"></div>
+                    <div class="tower-label">Çubuk 1</div>
+                </div>
+
+                <div class="tower" onclick="selectTower(1)">
+                    <div class="tower-base"></div>
+                    <div class="tower-pole"></div>
+                    <div class="disk-container" id="tower1"></div>
+                    <div class="tower-label">Çubuk 2</div>
+                </div>
+
+                <div class="tower" onclick="selectTower(2)">
+                    <div class="tower-base"></div>
+                    <div class="tower-pole"></div>
+                    <div class="disk-container" id="tower2"></div>
+                    <div class="tower-label">Çubuk 3</div>
+                </div>
+            </div>
+
+            <div class="controls">
+                <button class="control-btn" onclick="reset()">🔄 Yeniden Başla</button>
+                <button class="control-btn solve" onclick="solveAuto()">🤖 Otomatik Çöz</button>
+            </div>
+        </div>
+
+        <div class="status">
+            <div class="moves">
+                Hamle Sayısı: <span id="moveCount">0</span> | 
+                Minimum Hamle: <span id="minMoves">7</span>
+            </div>
+            <div class="message" id="message">Bir diske tıkla, sonra hedef çubuğa tıkla!</div>
+        </div>
+
+        <div class="footer">
+            <h3>📚 Proje Hakkında</h3>
+            <div class="footer-divider"></div>
+            
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h4>🏫 Okul</h4>
+                    <p class="school-info">Kariyer Koleji</p>
+                    <p class="school-info">İlköğretim Kampüsü</p>
+                    <p>Yeni Batı, Erciyes Cd. No:35/A</p>
+                    <p>06370 Yenimahalle/Ankara</p>
+                    <p>☎️ (0312) 552 12 06</p>
+                </div>
+
+                <div class="footer-section">
+                    <h4>👩‍🏫 Ders Bilgileri</h4>
+                    <p><strong>Ders:</strong> AIB (Yapay Zeka)</p>
+                    <p><strong>Öğretmen:</strong></p>
+                    <p class="teacher-name">Şebnem Ayan</p>
+                </div>
+
+                <div class="footer-section">
+                    <h4>🎯 Proje Amacı</h4>
+                    <p>Bu oyunlar, klasik yapay zeka problemlerini interaktif ve eğlenceli bir şekilde öğrenmek için geliştirilmiştir.</p>
+                    <p>Öğrenciler bu oyunlarla problem çözme, algoritmik düşünme ve planlama becerilerini geliştirir.</p>
+                </div>
+            </div>
+
+            <div class="footer-divider"></div>
+            <p class="footer-note">
+                Bu eğitim materyali Kariyer Koleji AIB dersi kapsamında hazırlanmıştır. 
+                Tüm oyunlar eğitim amaçlıdır ve ücretsiz kullanıma açıktır.
+            </p>
+        </div>
+    </div>
+
+    <script>
+        let towers = [
+            [3, 2, 1], // Çubuk 1
+            [],        // Çubuk 2
+            []         // Çubuk 3
+        ];
+        
+        let selectedTower = null;
+        let moves = 0;
+        let isAnimating = false;
+
+        function render() {
+            for (let i = 0; i < 3; i++) {
+                const towerEl = document.getElementById(`tower${i}`);
+                towerEl.innerHTML = '';
+
+                towers[i].forEach((disk, index) => {
+                    const diskEl = document.createElement('div');
+                    diskEl.className = `disk disk-${disk}`;
+                    if (selectedTower === i && index === towers[i].length - 1) {
+                        diskEl.classList.add('selected');
+                    }
+                    diskEl.textContent = disk;
+                    diskEl.style.zIndex = index;
+                    towerEl.appendChild(diskEl);
+                });
+            }
+
+            document.getElementById('moveCount').textContent = moves;
+        }
+
+        function selectTower(tower) {
+            if (isAnimating) return;
+
+            if (selectedTower === null) {
+                // Disk seç
+                if (towers[tower].length === 0) {
+                    showMessage('Bu çubukta disk yok!', 'error');
+                    return;
+                }
+                selectedTower = tower;
+                showMessage(`Çubuk ${tower + 1}'den disk seçildi. Hedef çubuğa tıkla!`, '');
+            } else {
+                // Disk taşı
+                if (selectedTower === tower) {
+                    selectedTower = null;
+                    showMessage('Seçim iptal edildi.', '');
+                } else {
+                    if (moveDisk(selectedTower, tower)) {
+                        moves++;
+                        checkWin();
+                    }
+                    selectedTower = null;
+                }
+            }
+
+            render();
+        }
+
+        function moveDisk(from, to) {
+            const disk = towers[from][towers[from].length - 1];
+            const topDisk = towers[to][towers[to].length - 1];
+
+            if (topDisk && disk > topDisk) {
+                showMessage('Büyük disk küçük diskin üzerine konulamaz!', 'error');
+                return false;
+            }
+
+            towers[from].pop();
+            towers[to].push(disk);
+            showMessage(`Disk ${disk}, Çubuk ${from + 1}'den Çubuk ${to + 1}'e taşındı.`, '');
+            return true;
+        }
+
+        function checkWin() {
+            if (towers[1].length === 3) {
+                showMessage(`🎉 Tebrikler! ${moves} hamlede tamamladın! (Minimum: 7) 🎉`, 'success');
+            }
+        }
+
+        function showMessage(msg, type) {
+            const msgEl = document.getElementById('message');
+            msgEl.textContent = msg;
+            msgEl.className = 'message ' + type;
+        }
+
+        function reset() {
+            towers = [[3, 2, 1], [], []];
+            selectedTower = null;
+            moves = 0;
+            isAnimating = false;
+            showMessage('Bir diske tıkla, sonra hedef çubuğa tıkla!', '');
+            render();
+        }
+
+        async function solveAuto() {
+            reset();
+            isAnimating = true;
+            showMessage('🤖 Otomatik çözüm başladı...', '');
+
+            async function hanoi(n, from, to, aux) {
+                if (n === 1) {
+                    await sleep(500);
+                    towers[from].pop();
+                    towers[to].push(1);
+                    moves++;
+                    render();
+                    return;
+                }
+
+                await hanoi(n - 1, from, aux, to);
+                
+                await sleep(500);
+                const disk = towers[from][towers[from].length - 1];
+                towers[from].pop();
+                towers[to].push(disk);
+                moves++;
+                render();
+
+                await hanoi(n - 1, aux, to, from);
+            }
+
+            await hanoi(3, 0, 1, 2);
+            
+            showMessage('🤖 Otomatik çözüm tamamlandı! Minimum hamle ile çözüldü.', 'success');
+            isAnimating = false;
+        }
+
+        function sleep(ms) {
+            return new Promise(resolve => setTimeout(resolve, ms));
+        }
+
+        // İlk render
+        render();
+    </script>
+</body>
+</html>
+

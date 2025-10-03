@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Yapay Zeka Oyunları</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            width: 100%;
+        }
+
+        h1 {
+            text-align: center;
+            color: white;
+            font-size: 3em;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .subtitle {
+            text-align: center;
+            color: rgba(255,255,255,0.9);
+            font-size: 1.2em;
+            margin-bottom: 50px;
+        }
+
+        .games-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 30px;
+            margin-top: 30px;
+        }
+
+        .game-card {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            cursor: pointer;
+            text-decoration: none;
+            color: inherit;
+            display: block;
+        }
+
+        .game-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.4);
+        }
+
+        .game-icon {
+            font-size: 4em;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .game-title {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .game-description {
+            color: #666;
+            text-align: center;
+            line-height: 1.6;
+        }
+
+        .card-1 { border-top: 5px solid #ff6b6b; }
+        .card-2 { border-top: 5px solid #4ecdc4; }
+        .card-3 { border-top: 5px solid #45b7d1; }
+        .card-4 { border-top: 5px solid #f9ca24; }
+        .card-5 { border-top: 5px solid #6c5ce7; }
+        .card-6 { border-top: 5px solid #00b894; }
+        .card-7 { border-top: 5px solid #fd79a8; }
+
+        .footer {
+            margin-top: 60px;
+            padding: 40px;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            text-align: center;
+        }
+
+        .footer h3 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 1.5em;
+        }
+
+        .footer-content {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 30px;
+            margin-top: 20px;
+        }
+
+        .footer-section {
+            padding: 20px;
+        }
+
+        .footer-section h4 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 1.2em;
+        }
+
+        .footer-section p {
+            color: #666;
+            line-height: 1.8;
+            margin-bottom: 8px;
+        }
+
+        .school-info {
+            font-weight: 600;
+            color: #667eea;
+        }
+
+        .teacher-name {
+            font-size: 1.1em;
+            font-weight: bold;
+            color: #764ba2;
+        }
+
+        .footer-divider {
+            height: 2px;
+            background: linear-gradient(90deg, transparent, #667eea, transparent);
+            margin: 30px 0;
+        }
+
+        .footer-note {
+            font-style: italic;
+            color: #888;
+            margin-top: 20px;
+        }
+
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2em;
+            }
+            .games-grid {
+                grid-template-columns: 1fr;
+            }
+            .footer {
+                padding: 30px 20px;
+            }
+            .footer-content {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎮 Yapay Zeka Oyunları</h1>
+        <p class="subtitle">Klasik yapay zeka problemlerini çözerek eğlen!</p>
+        
+        <div class="games-grid">
+            <a href="ciftci-oyunu.html" class="game-card card-1">
+                <div class="game-icon">🐺🐐🥬</div>
+                <div class="game-title">Çiftçi, Kurt, Keçi ve Lahana</div>
+                <div class="game-description">
+                    Çiftçi, kurt, keçi ve lahanayı güvenli bir şekilde karşı kıyıya taşı!
+                </div>
+            </a>
+
+            <a href="kaplar-oyunu.html" class="game-card card-2">
+                <div class="game-icon">🪣💧</div>
+                <div class="game-title">Su Kapları Bulmacası</div>
+                <div class="game-description">
+                    5 litrelik ve 2 litrelik kaplarla tam 1 litre su elde et!
+                </div>
+            </a>
+
+            <a href="sekiz-puzzle.html" class="game-card card-3">
+                <div class="game-icon">🔢</div>
+                <div class="game-title">8-Puzzle (3x3 Oyunu)</div>
+                <div class="game-description">
+                    Karoları kaydırarak sayıları doğru sıraya yerleştir!
+                </div>
+            </a>
+
+            <a href="seyyar-satici.html" class="game-card card-4">
+                <div class="game-icon">🚗🗺️</div>
+                <div class="game-title">Seyyar Satıcı Problemi</div>
+                <div class="game-description">
+                    En kısa rotayı bularak tüm şehirleri ziyaret et!
+                </div>
+            </a>
+
+            <a href="sekiz-vezir.html" class="game-card card-5">
+                <div class="game-icon">♛</div>
+                <div class="game-title">Sekiz Vezir</div>
+                <div class="game-description">
+                    8 veziri satranç tahtasına birbirini almayacak şekilde yerleştir!
+                </div>
+            </a>
+
+            <a href="hanoi-kuleleri.html" class="game-card card-6">
+                <div class="game-icon">🗼</div>
+                <div class="game-title">Hanoi Kuleleri</div>
+                <div class="game-description">
+                    Diskleri kurallara uyarak bir çubuktan diğerine taşı!
+                </div>
+            </a>
+
+            <a href="maymun-muz.html" class="game-card card-7">
+                <div class="game-icon">🐵🍌</div>
+                <div class="game-title">Maymun ve Muzlar</div>
+                <div class="game-description">
+                    Maymunun muza ulaşması için doğru aksiyonları planla!
+                </div>
+            </a>
+        </div>
+
+        <div class="footer">
+            <h3>📚 Proje Hakkında</h3>
+            <div class="footer-divider"></div>
+            
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h4>🏫 Okul</h4>
+                    <p class="school-info">Kariyer Koleji</p>
+                    <p class="school-info">İlköğretim Kampüsü</p>
+                    <p>Yeni Batı, Erciyes Cd. No:35/A</p>
+                    <p>06370 Yenimahalle/Ankara</p>
+                    <p>☎️ (0312) 552 12 06</p>
+                </div>
+
+                <div class="footer-section">
+                    <h4>👩‍🏫 Ders Bilgileri</h4>
+                    <p><strong>Ders:</strong> AIB (Yapay Zeka)</p>
+                    <p><strong>Öğretmen:</strong></p>
+                    <p class="teacher-name">Şebnem Ayan</p>
+                </div>
+
+                <div class="footer-section">
+                    <h4>🎯 Proje Amacı</h4>
+                    <p>Bu oyunlar, klasik yapay zeka problemlerini interaktif ve eğlenceli bir şekilde öğrenmek için geliştirilmiştir.</p>
+                    <p>Öğrenciler bu oyunlarla problem çözme, algoritmik düşünme ve planlama becerilerini geliştirir.</p>
+                </div>
+            </div>
+
+            <div class="footer-divider"></div>
+            <p class="footer-note">
+                Bu eğitim materyali Kariyer Koleji AIB dersi kapsamında hazırlanmıştır. 
+                Tüm oyunlar eğitim amaçlıdır ve ücretsiz kullanıma açıktır.
+            </p>
+        </div>
+    </div>
+</body>
+</html>
+

@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Su Kapları Bulmacası</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #4ecdc4 0%, #45b7d1 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+
+        h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .back-btn {
+            display: inline-block;
+            padding: 10px 20px;
+            background: white;
+            color: #4ecdc4;
+            text-decoration: none;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            font-weight: bold;
+        }
+
+        .back-btn:hover {
+            background: #f0f0f0;
+        }
+
+        .instructions {
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .game-area {
+            background: white;
+            border-radius: 15px;
+            padding: 40px;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .jugs-container {
+            display: flex;
+            justify-content: space-around;
+            align-items: flex-end;
+            margin-bottom: 40px;
+            gap: 40px;
+        }
+
+        .jug-wrapper {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .jug {
+            width: 120px;
+            background: linear-gradient(180deg, #e3f2fd 0%, #90caf9 100%);
+            border: 4px solid #1976d2;
+            border-radius: 15px 15px 20px 20px;
+            position: relative;
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .jug-5 {
+            height: 250px;
+        }
+
+        .jug-2 {
+            height: 100px;
+        }
+
+        .water {
+            width: 100%;
+            background: linear-gradient(180deg, #2196f3 0%, #1565c0 100%);
+            border-radius: 0 0 15px 15px;
+            transition: height 0.5s ease;
+            position: relative;
+        }
+
+        .jug-label {
+            font-size: 1.2em;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .jug-amount {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 2em;
+            font-weight: bold;
+            color: white;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+        }
+
+        .actions {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .action-btn {
+            padding: 15px 20px;
+            background: #4ecdc4;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .action-btn:hover {
+            background: #45b7d1;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .action-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .status {
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .moves {
+            font-size: 1.2em;
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .message {
+            font-size: 1.1em;
+            color: #666;
+            margin-top: 10px;
+        }
+
+        .message.success {
+            color: #28a745;
+            font-weight: bold;
+            font-size: 1.5em;
+        }
+
+        .reset-btn {
+            margin-top: 15px;
+            padding: 10px 25px;
+            background: #6c757d;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 1em;
+        }
+
+        .reset-btn:hover {
+            background: #5a6268;
+        }
+
+        .history {
+            margin-top: 20px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            max-height: 150px;
+            overflow-y: auto;
+        }
+
+        .history-item {
+            padding: 5px;
+            border-bottom: 1px solid #dee2e6;
+        }
+
+        .footer {
+            margin-top: 60px;
+            padding: 40px;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            text-align: center;
+        }
+
+        .footer h3 {
+            color: #4ecdc4;
+            margin-bottom: 20px;
+            font-size: 1.5em;
+        }
+
+        .footer-content {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 30px;
+            margin-top: 20px;
+        }
+
+        .footer-section {
+            padding: 20px;
+        }
+
+        .footer-section h4 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 1.2em;
+        }
+
+        .footer-section p {
+            color: #666;
+            line-height: 1.8;
+            margin-bottom: 8px;
+        }
+
+        .school-info {
+            font-weight: 600;
+            color: #4ecdc4;
+        }
+
+        .teacher-name {
+            font-size: 1.1em;
+            font-weight: bold;
+            color: #45b7d1;
+        }
+
+        .footer-divider {
+            height: 2px;
+            background: linear-gradient(90deg, transparent, #4ecdc4, transparent);
+            margin: 30px 0;
+        }
+
+        .footer-note {
+            font-style: italic;
+            color: #888;
+            margin-top: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .jugs-container {
+                flex-direction: row;
+            }
+            .actions {
+                grid-template-columns: 1fr;
+            }
+            .footer {
+                padding: 30px 20px;
+            }
+            .footer-content {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <a href="index.html" class="back-btn">← Ana Menü</a>
+        
+        <div class="header">
+            <h1>🪣 Su Kapları Bulmacası 💧</h1>
+        </div>
+
+        <div class="instructions">
+            <h3>📋 Oyun Kuralları:</h3>
+            <p>• 5 litrelik dolu bir kap ve 2 litrelik boş bir kap var.</p>
+            <p>• Suyu bir kaptan diğerine aktarabilir veya bir kabı boşaltabilirsin.</p>
+            <p>• <strong>Hedef:</strong> 2 litrelik kapta tam 1 litre su elde et!</p>
+        </div>
+
+        <div class="game-area">
+            <div class="jugs-container">
+                <div class="jug-wrapper">
+                    <div class="jug jug-5" id="jug5Container">
+                        <div class="water" id="jug5Water" style="height: 100%;">
+                            <div class="jug-amount" id="jug5Amount">5L</div>
+                        </div>
+                    </div>
+                    <div class="jug-label">5 Litrelik Kap</div>
+                </div>
+
+                <div class="jug-wrapper">
+                    <div class="jug jug-2" id="jug2Container">
+                        <div class="water" id="jug2Water" style="height: 0%;">
+                            <div class="jug-amount" id="jug2Amount">0L</div>
+                        </div>
+                    </div>
+                    <div class="jug-label">2 Litrelik Kap</div>
+                </div>
+            </div>
+
+            <div class="actions">
+                <button class="action-btn" onclick="fill5()">5L Kabı Doldur</button>
+                <button class="action-btn" onclick="fill2()">2L Kabı Doldur</button>
+                <button class="action-btn" onclick="empty5()">5L Kabı Boşalt</button>
+                <button class="action-btn" onclick="empty2()">2L Kabı Boşalt</button>
+                <button class="action-btn" onclick="pour5to2()">5L'den 2L'ye Aktar</button>
+                <button class="action-btn" onclick="pour2to5()">2L'den 5L'ye Aktar</button>
+            </div>
+
+            <div class="history" id="history">
+                <strong>İşlem Geçmişi:</strong>
+                <div id="historyItems"></div>
+            </div>
+        </div>
+
+        <div class="status">
+            <div class="moves">Hamle Sayısı: <span id="moveCount">0</span></div>
+            <div class="message" id="message">2 litrelik kapta 1 litre elde etmeye çalış!</div>
+            <button class="reset-btn" onclick="reset()">🔄 Yeniden Başla</button>
+        </div>
+
+        <div class="footer">
+            <h3>📚 Proje Hakkında</h3>
+            <div class="footer-divider"></div>
+            
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h4>🏫 Okul</h4>
+                    <p class="school-info">Kariyer Koleji</p>
+                    <p class="school-info">İlköğretim Kampüsü</p>
+                    <p>Yeni Batı, Erciyes Cd. No:35/A</p>
+                    <p>06370 Yenimahalle/Ankara</p>
+                    <p>☎️ (0312) 552 12 06</p>
+                </div>
+
+                <div class="footer-section">
+                    <h4>👩‍🏫 Ders Bilgileri</h4>
+                    <p><strong>Ders:</strong> AIB (Yapay Zeka)</p>
+                    <p><strong>Öğretmen:</strong></p>
+                    <p class="teacher-name">Şebnem Ayan</p>
+                </div>
+
+                <div class="footer-section">
+                    <h4>🎯 Proje Amacı</h4>
+                    <p>Bu oyunlar, klasik yapay zeka problemlerini interaktif ve eğlenceli bir şekilde öğrenmek için geliştirilmiştir.</p>
+                    <p>Öğrenciler bu oyunlarla problem çözme, algoritmik düşünme ve planlama becerilerini geliştirir.</p>
+                </div>
+            </div>
+
+            <div class="footer-divider"></div>
+            <p class="footer-note">
+                Bu eğitim materyali Kariyer Koleji AIB dersi kapsamında hazırlanmıştır. 
+                Tüm oyunlar eğitim amaçlıdır ve ücretsiz kullanıma açıktır.
+            </p>
+        </div>
+    </div>
+
+    <script>
+        let jug5 = 5;
+        let jug2 = 0;
+        let moves = 0;
+        let gameWon = false;
+        let history = [];
+
+        function updateDisplay() {
+            // 5L kap
+            const jug5Height = (jug5 / 5) * 100;
+            document.getElementById('jug5Water').style.height = jug5Height + '%';
+            document.getElementById('jug5Amount').textContent = jug5 + 'L';
+
+            // 2L kap
+            const jug2Height = (jug2 / 2) * 100;
+            document.getElementById('jug2Water').style.height = jug2Height + '%';
+            document.getElementById('jug2Amount').textContent = jug2 + 'L';
+
+            document.getElementById('moveCount').textContent = moves;
+
+            // Geçmişi güncelle
+            const historyEl = document.getElementById('historyItems');
+            historyEl.innerHTML = history.map((h, i) => 
+                `<div class="history-item">${i + 1}. ${h}</div>`
+            ).join('');
+            historyEl.parentElement.scrollTop = historyEl.parentElement.scrollHeight;
+        }
+
+        function addHistory(action) {
+            history.push(action + ` (5L:${jug5}L, 2L:${jug2}L)`);
+            moves++;
+        }
+
+        function checkWin() {
+            if (jug2 === 1 && !gameWon) {
+                gameWon = true;
+                document.getElementById('message').className = 'message success';
+                document.getElementById('message').textContent = 
+                    `🎉 Tebrikler! ${moves} hamlede çözdün! 🎉`;
+            }
+        }
+
+        function fill5() {
+            if (gameWon || jug5 === 5) return;
+            jug5 = 5;
+            addHistory('5L kabı dolduruldu');
+            updateDisplay();
+            checkWin();
+        }
+
+        function fill2() {
+            if (gameWon || jug2 === 2) return;
+            jug2 = 2;
+            addHistory('2L kabı dolduruldu');
+            updateDisplay();
+            checkWin();
+        }
+
+        function empty5() {
+            if (gameWon || jug5 === 0) return;
+            jug5 = 0;
+            addHistory('5L kabı boşaltıldı');
+            updateDisplay();
+            checkWin();
+        }
+
+        function empty2() {
+            if (gameWon || jug2 === 0) return;
+            jug2 = 0;
+            addHistory('2L kabı boşaltıldı');
+            updateDisplay();
+            checkWin();
+        }
+
+        function pour5to2() {
+            if (gameWon || jug5 === 0 || jug2 === 2) return;
+            const amount = Math.min(jug5, 2 - jug2);
+            jug5 -= amount;
+            jug2 += amount;
+            addHistory(`5L'den 2L'ye ${amount}L aktarıldı`);
+            updateDisplay();
+            checkWin();
+        }
+
+        function pour2to5() {
+            if (gameWon || jug2 === 0 || jug5 === 5) return;
+            const amount = Math.min(jug2, 5 - jug5);
+            jug2 -= amount;
+            jug5 += amount;
+            addHistory(`2L'den 5L'ye ${amount}L aktarıldı`);
+            updateDisplay();
+            checkWin();
+        }
+
+        function reset() {
+            jug5 = 5;
+            jug2 = 0;
+            moves = 0;
+            gameWon = false;
+            history = [];
+            document.getElementById('message').className = 'message';
+            document.getElementById('message').textContent = '2 litrelik kapta 1 litre elde etmeye çalış!';
+            updateDisplay();
+        }
+
+        // İlk durumu göster
+        updateDisplay();
+    </script>
+</body>
+</html>
+

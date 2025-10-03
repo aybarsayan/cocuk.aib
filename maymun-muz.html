@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Maymun ve Muzlar</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #fd79a8 0%, #fdcb6e 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+
+        h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .back-btn {
+            display: inline-block;
+            padding: 10px 20px;
+            background: white;
+            color: #fd79a8;
+            text-decoration: none;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            font-weight: bold;
+        }
+
+        .back-btn:hover {
+            background: #f0f0f0;
+        }
+
+        .instructions {
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .game-area {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .scene {
+            position: relative;
+            width: 100%;
+            height: 400px;
+            background: linear-gradient(180deg, #a8e6cf 0%, #dcedc1 100%);
+            border-radius: 15px;
+            margin-bottom: 30px;
+            overflow: hidden;
+            border: 3px solid #333;
+        }
+
+        .floor {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            height: 50px;
+            background: #8b4513;
+        }
+
+        .monkey {
+            position: absolute;
+            font-size: 4em;
+            transition: all 0.5s ease;
+            cursor: pointer;
+            user-select: none;
+            z-index: 10;
+        }
+
+        .box {
+            position: absolute;
+            bottom: 50px;
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, #d2691e 0%, #8b4513 100%);
+            border: 3px solid #654321;
+            border-radius: 5px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2em;
+            transition: all 0.5s ease;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+
+        .bananas {
+            position: absolute;
+            top: 50px;
+            font-size: 3em;
+            transition: all 0.5s ease;
+        }
+
+        .actions {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .action-btn {
+            padding: 15px 20px;
+            background: #fd79a8;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .action-btn:hover:not(:disabled) {
+            background: #e66591;
+            transform: translateY(-2px);
+        }
+
+        .action-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        .status {
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .moves {
+            font-size: 1.2em;
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .message {
+            font-size: 1.1em;
+            color: #666;
+            margin-top: 10px;
+        }
+
+        .message.success {
+            color: #28a745;
+            font-weight: bold;
+            font-size: 1.5em;
+        }
+
+        .message.error {
+            color: #dc3545;
+            font-weight: bold;
+        }
+
+        .plan-list {
+            margin-top: 20px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            text-align: left;
+        }
+
+        .plan-item {
+            padding: 10px;
+            margin: 5px 0;
+            background: white;
+            border-left: 4px solid #fd79a8;
+            border-radius: 5px;
+        }
+
+        .plan-item.completed {
+            background: #d4edda;
+            border-left-color: #28a745;
+        }
+
+        .footer {
+            margin-top: 60px;
+            padding: 40px;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            text-align: center;
+        }
+
+        .footer h3 {
+            color: #fd79a8;
+            margin-bottom: 20px;
+            font-size: 1.5em;
+        }
+
+        .footer-content {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 30px;
+            margin-top: 20px;
+        }
+
+        .footer-section {
+            padding: 20px;
+        }
+
+        .footer-section h4 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 1.2em;
+        }
+
+        .footer-section p {
+            color: #666;
+            line-height: 1.8;
+            margin-bottom: 8px;
+        }
+
+        .school-info {
+            font-weight: 600;
+            color: #fd79a8;
+        }
+
+        .teacher-name {
+            font-size: 1.1em;
+            font-weight: bold;
+            color: #fdcb6e;
+        }
+
+        .footer-divider {
+            height: 2px;
+            background: linear-gradient(90deg, transparent, #fd79a8, transparent);
+            margin: 30px 0;
+        }
+
+        .footer-note {
+            font-style: italic;
+            color: #888;
+            margin-top: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .monkey, .bananas {
+                font-size: 3em;
+            }
+            .box {
+                width: 60px;
+                height: 60px;
+                font-size: 1.5em;
+            }
+            .footer {
+                padding: 30px 20px;
+            }
+            .footer-content {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <a href="index.html" class="back-btn">← Ana Menü</a>
+        
+        <div class="header">
+            <h1>🐵 Maymun ve Muzlar 🍌</h1>
+        </div>
+
+        <div class="instructions">
+            <h3>📋 Oyun Kuralları:</h3>
+            <p>• Aç maymun tavandaki muzları almak istiyor.</p>
+            <p>• Maymun hareket edebilir, kasayı itebilir, tırmanabilir.</p>
+            <p>• Muzlara ancak kasanın üzerinden ulaşabilir.</p>
+            <p>• <strong>Hedef:</strong> Doğru eylem sırasıyla muza ulaş!</p>
+        </div>
+
+        <div class="game-area">
+            <div class="scene" id="scene">
+                <div class="bananas" id="bananas" style="left: 450px;">🍌🍌🍌</div>
+                <div class="box" id="box" style="left: 150px;">📦</div>
+                <div class="monkey" id="monkey" style="bottom: 50px; left: 50px;">🐵</div>
+                <div class="floor"></div>
+            </div>
+
+            <div class="actions">
+                <button class="action-btn" onclick="moveLeft()">
+                    ← Sola Git
+                </button>
+                <button class="action-btn" onclick="moveRight()">
+                    Sağa Git →
+                </button>
+                <button class="action-btn" onclick="pushBoxLeft()">
+                    ← Kasayı İt
+                </button>
+                <button class="action-btn" onclick="pushBoxRight()">
+                    Kasayı İt →
+                </button>
+                <button class="action-btn" onclick="climb()">
+                    🧗 Tırman
+                </button>
+                <button class="action-btn" onclick="grabBananas()">
+                    ✋ Muzları Al
+                </button>
+            </div>
+
+            <div class="controls" style="display: flex; gap: 15px; justify-content: center;">
+                <button class="action-btn" style="background: #6c757d;" onclick="reset()">🔄 Sıfırla</button>
+                <button class="action-btn" style="background: #00b894;" onclick="showSolution()">💡 Çözümü Göster</button>
+            </div>
+        </div>
+
+        <div class="status">
+            <div class="moves">Eylem Sayısı: <span id="moveCount">0</span></div>
+            <div class="message" id="message">Maymunu muzlara ulaştırmak için eylemleri kullan!</div>
+            
+            <div class="plan-list" id="planList" style="display: none;">
+                <strong>📝 Çözüm Planı:</strong>
+                <div id="planItems"></div>
+            </div>
+        </div>
+
+        <div class="footer">
+            <h3>📚 Proje Hakkında</h3>
+            <div class="footer-divider"></div>
+            
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h4>🏫 Okul</h4>
+                    <p class="school-info">Kariyer Koleji</p>
+                    <p class="school-info">İlköğretim Kampüsü</p>
+                    <p>Yeni Batı, Erciyes Cd. No:35/A</p>
+                    <p>06370 Yenimahalle/Ankara</p>
+                    <p>☎️ (0312) 552 12 06</p>
+                </div>
+
+                <div class="footer-section">
+                    <h4>👩‍🏫 Ders Bilgileri</h4>
+                    <p><strong>Ders:</strong> AIB (Yapay Zeka)</p>
+                    <p><strong>Öğretmen:</strong></p>
+                    <p class="teacher-name">Şebnem Ayan</p>
+                </div>
+
+                <div class="footer-section">
+                    <h4>🎯 Proje Amacı</h4>
+                    <p>Bu oyunlar, klasik yapay zeka problemlerini interaktif ve eğlenceli bir şekilde öğrenmek için geliştirilmiştir.</p>
+                    <p>Öğrenciler bu oyunlarla problem çözme, algoritmik düşünme ve planlama becerilerini geliştirir.</p>
+                </div>
+            </div>
+
+            <div class="footer-divider"></div>
+            <p class="footer-note">
+                Bu eğitim materyali Kariyer Koleji AIB dersi kapsamında hazırlanmıştır. 
+                Tüm oyunlar eğitim amaçlıdır ve ücretsiz kullanıma açıktır.
+            </p>
+        </div>
+    </div>
+
+    <script>
+        let monkeyX = 50;
+        let boxX = 150;
+        let bananaX = 450;
+        let monkeyOnBox = false;
+        let hasBananas = false;
+        let moves = 0;
+        let isAnimating = false;
+
+        const MONKEY_SIZE = 60;
+        const BOX_SIZE = 80;
+
+        function getSceneWidth() {
+            return document.getElementById('scene').offsetWidth;
+        }
+
+        function updatePositions() {
+            const monkey = document.getElementById('monkey');
+            const box = document.getElementById('box');
+            
+            if (monkeyOnBox) {
+                monkey.style.bottom = '130px';
+                monkey.style.left = (boxX + 10) + 'px'; // Kasanın ortasında
+            } else {
+                monkey.style.bottom = '50px';
+                monkey.style.left = monkeyX + 'px';
+            }
+            
+            box.style.left = boxX + 'px';
+        }
+
+        function isMonkeyAtBox() {
+            // Maymun kasaya yakınsa ve kasada değilse
+            const distance = Math.abs(monkeyX - boxX);
+            return distance < 60 && !monkeyOnBox;
+        }
+
+        function isBoxUnderBananas() {
+            // Kasa muzların altında mı? (kasanın merkezi ile muzların merkezi arasındaki mesafe)
+            const boxCenter = boxX + (BOX_SIZE / 2);
+            const bananaCenter = bananaX + 50; // Muzların merkezi
+            const distance = Math.abs(boxCenter - bananaCenter);
+            console.log(`Kasa merkezi: ${boxCenter}, Muz merkezi: ${bananaCenter}, Mesafe: ${distance}`);
+            return distance < 80; // Toleransı artırdık
+        }
+
+        function canGrabBananas() {
+            return monkeyOnBox && isBoxUnderBananas();
+        }
+
+        function moveLeft() {
+            if (isAnimating) return;
+            
+            if (monkeyOnBox) {
+                showMessage('Kasadayken hareket edemez! Önce yere in.', 'error');
+                return;
+            }
+
+            if (monkeyX <= 10) {
+                showMessage('Daha sola gidemez!', 'error');
+                return;
+            }
+
+            monkeyX = Math.max(10, monkeyX - 80);
+            moves++;
+            updatePositions();
+            showMessage('Maymun sola hareket etti.', '');
+            document.getElementById('moveCount').textContent = moves;
+        }
+
+        function moveRight() {
+            if (isAnimating) return;
+            
+            if (monkeyOnBox) {
+                showMessage('Kasadayken hareket edemez! Önce yere in.', 'error');
+                return;
+            }
+
+            const maxX = getSceneWidth() - MONKEY_SIZE - 10;
+            if (monkeyX >= maxX) {
+                showMessage('Daha sağa gidemez!', 'error');
+                return;
+            }
+
+            monkeyX = Math.min(maxX, monkeyX + 80);
+            moves++;
+            updatePositions();
+            showMessage('Maymun sağa hareket etti.', '');
+            document.getElementById('moveCount').textContent = moves;
+        }
+
+        function pushBoxLeft() {
+            if (isAnimating) return;
+            
+            if (monkeyOnBox) {
+                showMessage('Kasadayken onu itemezsin! Önce yere in.', 'error');
+                return;
+            }
+
+            if (!isMonkeyAtBox()) {
+                showMessage('Maymun kasanın yanında değil! Önce kasaya git.', 'error');
+                return;
+            }
+
+            if (boxX <= 10) {
+                showMessage('Kasa daha sola itilemez!', 'error');
+                return;
+            }
+
+            boxX = Math.max(10, boxX - 80);
+            monkeyX = boxX; // Maymun kasayla birlikte hareket eder
+            moves++;
+            updatePositions();
+            showMessage('Maymun kasayı sola itti.', '');
+            document.getElementById('moveCount').textContent = moves;
+        }
+
+        function pushBoxRight() {
+            if (isAnimating) return;
+            
+            if (monkeyOnBox) {
+                showMessage('Kasadayken onu itemezsin! Önce yere in.', 'error');
+                return;
+            }
+
+            if (!isMonkeyAtBox()) {
+                showMessage('Maymun kasanın yanında değil! Önce kasaya git.', 'error');
+                return;
+            }
+
+            const maxX = getSceneWidth() - BOX_SIZE - 10;
+            if (boxX >= maxX) {
+                showMessage('Kasa daha sağa itilemez!', 'error');
+                return;
+            }
+
+            boxX = Math.min(maxX, boxX + 80);
+            monkeyX = boxX; // Maymun kasayla birlikte hareket eder
+            moves++;
+            updatePositions();
+            showMessage('Maymun kasayı sağa itti.', '');
+            document.getElementById('moveCount').textContent = moves;
+        }
+
+        function climb() {
+            if (isAnimating) return;
+
+            if (monkeyOnBox) {
+                // İn
+                monkeyOnBox = false;
+                monkeyX = boxX;
+                moves++;
+                updatePositions();
+                showMessage('Maymun yere indi.', '');
+            } else {
+                // Çık
+                if (!isMonkeyAtBox()) {
+                    showMessage('Maymun kasanın yanında değil!', 'error');
+                    return;
+                }
+                monkeyOnBox = true;
+                moves++;
+                updatePositions();
+                showMessage('Maymun kasaya tırmandı!', '');
+            }
+            
+            document.getElementById('moveCount').textContent = moves;
+        }
+
+        function grabBananas() {
+            if (isAnimating) return;
+
+            if (!monkeyOnBox) {
+                showMessage('Önce kasaya tırman!', 'error');
+                return;
+            }
+
+            if (!isBoxUnderBananas()) {
+                showMessage('Kasa muzların tam altında değil! Kasayı daha fazla sağa it.', 'error');
+                return;
+            }
+
+            hasBananas = true;
+            moves++;
+            document.getElementById('bananas').style.display = 'none';
+            document.getElementById('monkey').textContent = '🐵🍌';
+            showMessage(`🎉 Tebrikler! Maymun muzları aldı! ${moves} eylemde başardın! 🎉`, 'success');
+            document.getElementById('moveCount').textContent = moves;
+        }
+
+        function showMessage(msg, type) {
+            const msgEl = document.getElementById('message');
+            msgEl.textContent = msg;
+            msgEl.className = 'message ' + type;
+        }
+
+        function reset() {
+            monkeyX = 50;
+            boxX = 150;
+            bananaX = 450;
+            monkeyOnBox = false;
+            hasBananas = false;
+            moves = 0;
+            isAnimating = false;
+            
+            document.getElementById('bananas').style.display = 'block';
+            document.getElementById('bananas').style.left = bananaX + 'px';
+            document.getElementById('monkey').textContent = '🐵';
+            document.getElementById('moveCount').textContent = '0';
+            document.getElementById('planList').style.display = 'none';
+            
+            updatePositions();
+            showMessage('Maymunu muzlara ulaştırmak için eylemleri kullan!', '');
+        }
+
+        function showSolution() {
+            const plan = [
+                '1️⃣ "Sağa Git" butonuna 1 kez tıkla (kasanın yanına git)',
+                '2️⃣ "Kasayı İt →" butonuna 4-5 kez tıkla (kasayı muzların tam altına getir)',
+                '3️⃣ "Tırman" butonuna tıkla (kasaya çık)',
+                '4️⃣ "Muzları Al" butonuna tıkla (başarı! 🎉)'
+            ];
+
+            const planItems = document.getElementById('planItems');
+            planItems.innerHTML = plan.map((item) => 
+                `<div class="plan-item">${item}</div>`
+            ).join('');
+            
+            document.getElementById('planList').style.display = 'block';
+            showMessage('💡 Çözüm planı gösteriliyor! Bu adımları sırayla takip et.', '');
+        }
+
+        // İlk pozisyonları ayarla
+        window.addEventListener('load', function() {
+            updatePositions();
+        });
+    </script>
+</body>
+</html>
+

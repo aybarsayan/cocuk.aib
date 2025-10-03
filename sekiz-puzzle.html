@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>8-Puzzle (3x3 Oyunu)</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+
+        h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .back-btn {
+            display: inline-block;
+            padding: 10px 20px;
+            background: white;
+            color: #667eea;
+            text-decoration: none;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            font-weight: bold;
+        }
+
+        .back-btn:hover {
+            background: #f0f0f0;
+        }
+
+        .instructions {
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .game-area {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .puzzle-container {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            max-width: 400px;
+            margin: 0 auto 30px;
+            aspect-ratio: 1;
+        }
+
+        .tile {
+            aspect-ratio: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3em;
+            font-weight: bold;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            user-select: none;
+        }
+
+        .tile.number {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .tile.number:hover {
+            transform: scale(1.05);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+        }
+
+        .tile.empty {
+            background: transparent;
+            cursor: default;
+        }
+
+        .controls {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .control-btn {
+            padding: 15px 30px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .control-btn:hover {
+            background: #764ba2;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .control-btn.shuffle {
+            background: #ffd93d;
+            color: #333;
+        }
+
+        .control-btn.shuffle:hover {
+            background: #ffc107;
+        }
+
+        .status {
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .moves {
+            font-size: 1.2em;
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .message {
+            font-size: 1.1em;
+            color: #666;
+            margin-top: 10px;
+        }
+
+        .message.success {
+            color: #28a745;
+            font-weight: bold;
+            font-size: 1.5em;
+        }
+
+        .target-state {
+            margin-top: 20px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 10px;
+        }
+
+        .target-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 50px);
+            gap: 5px;
+            margin: 10px auto;
+            width: fit-content;
+        }
+
+        .target-tile {
+            width: 50px;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            font-weight: bold;
+            border-radius: 8px;
+            font-size: 1.2em;
+        }
+
+        .target-tile.empty {
+            background: #e9ecef;
+        }
+
+        .footer {
+            margin-top: 60px;
+            padding: 40px;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            text-align: center;
+        }
+
+        .footer h3 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 1.5em;
+        }
+
+        .footer-content {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 30px;
+            margin-top: 20px;
+        }
+
+        .footer-section {
+            padding: 20px;
+        }
+
+        .footer-section h4 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 1.2em;
+        }
+
+        .footer-section p {
+            color: #666;
+            line-height: 1.8;
+            margin-bottom: 8px;
+        }
+
+        .school-info {
+            font-weight: 600;
+            color: #667eea;
+        }
+
+        .teacher-name {
+            font-size: 1.1em;
+            font-weight: bold;
+            color: #764ba2;
+        }
+
+        .footer-divider {
+            height: 2px;
+            background: linear-gradient(90deg, transparent, #667eea, transparent);
+            margin: 30px 0;
+        }
+
+        .footer-note {
+            font-style: italic;
+            color: #888;
+            margin-top: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .tile {
+                font-size: 2em;
+            }
+            .footer {
+                padding: 30px 20px;
+            }
+            .footer-content {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <a href="index.html" class="back-btn">← Ana Menü</a>
+        
+        <div class="header">
+            <h1>🔢 8-Puzzle Oyunu</h1>
+        </div>
+
+        <div class="instructions">
+            <h3>📋 Oyun Kuralları:</h3>
+            <p>• Boş alana tıklayarak bitişik karoları kaydırabilirsin.</p>
+            <p>• Sayıları 1'den 8'e doğru sırala.</p>
+            <p>• Boş alan sağ alt köşede olmalı.</p>
+            <p>• <strong>Hedef:</strong> Aşağıdaki düzeni oluştur!</p>
+            <div class="target-state">
+                <div class="target-grid">
+                    <div class="target-tile">1</div>
+                    <div class="target-tile">2</div>
+                    <div class="target-tile">3</div>
+                    <div class="target-tile">4</div>
+                    <div class="target-tile">5</div>
+                    <div class="target-tile">6</div>
+                    <div class="target-tile">7</div>
+                    <div class="target-tile">8</div>
+                    <div class="target-tile empty"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="game-area">
+            <div class="puzzle-container" id="puzzle"></div>
+            
+            <div class="controls">
+                <button class="control-btn shuffle" onclick="shuffle()">🔀 Karıştır</button>
+                <button class="control-btn" onclick="reset()">🔄 Sıfırla</button>
+            </div>
+        </div>
+
+        <div class="status">
+            <div class="moves">Hamle Sayısı: <span id="moveCount">0</span></div>
+            <div class="message" id="message">Oyunu başlatmak için "Karıştır" butonuna tıkla!</div>
+        </div>
+
+        <div class="footer">
+            <h3>📚 Proje Hakkında</h3>
+            <div class="footer-divider"></div>
+            
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h4>🏫 Okul</h4>
+                    <p class="school-info">Kariyer Koleji</p>
+                    <p class="school-info">İlköğretim Kampüsü</p>
+                    <p>Yeni Batı, Erciyes Cd. No:35/A</p>
+                    <p>06370 Yenimahalle/Ankara</p>
+                    <p>☎️ (0312) 552 12 06</p>
+                </div>
+
+                <div class="footer-section">
+                    <h4>👩‍🏫 Ders Bilgileri</h4>
+                    <p><strong>Ders:</strong> AIB (Yapay Zeka)</p>
+                    <p><strong>Öğretmen:</strong></p>
+                    <p class="teacher-name">Şebnem Ayan</p>
+                </div>
+
+                <div class="footer-section">
+                    <h4>🎯 Proje Amacı</h4>
+                    <p>Bu oyunlar, klasik yapay zeka problemlerini interaktif ve eğlenceli bir şekilde öğrenmek için geliştirilmiştir.</p>
+                    <p>Öğrenciler bu oyunlarla problem çözme, algoritmik düşünme ve planlama becerilerini geliştirir.</p>
+                </div>
+            </div>
+
+            <div class="footer-divider"></div>
+            <p class="footer-note">
+                Bu eğitim materyali Kariyer Koleji AIB dersi kapsamında hazırlanmıştır. 
+                Tüm oyunlar eğitim amaçlıdır ve ücretsiz kullanıma açıktır.
+            </p>
+        </div>
+    </div>
+
+    <script>
+        let board = [1, 2, 3, 4, 5, 6, 7, 8, 0]; // 0 = boş
+        let moves = 0;
+        let gameStarted = false;
+        let gameWon = false;
+
+        function render() {
+            const puzzle = document.getElementById('puzzle');
+            puzzle.innerHTML = '';
+
+            board.forEach((num, index) => {
+                const tile = document.createElement('div');
+                tile.className = num === 0 ? 'tile empty' : 'tile number';
+                tile.textContent = num === 0 ? '' : num;
+                
+                if (num === 0) {
+                    // Boş kare, etrafındaki karoları hareket ettir
+                    tile.onclick = () => moveTile(index);
+                } else {
+                    tile.onclick = () => {
+                        const emptyIndex = board.indexOf(0);
+                        if (isAdjacent(index, emptyIndex)) {
+                            moveTile(emptyIndex);
+                        }
+                    };
+                }
+
+                puzzle.appendChild(tile);
+            });
+        }
+
+        function isAdjacent(index1, index2) {
+            const row1 = Math.floor(index1 / 3);
+            const col1 = index1 % 3;
+            const row2 = Math.floor(index2 / 3);
+            const col2 = index2 % 3;
+
+            return (Math.abs(row1 - row2) === 1 && col1 === col2) ||
+                   (Math.abs(col1 - col2) === 1 && row1 === row2);
+        }
+
+        function moveTile(emptyIndex) {
+            if (!gameStarted || gameWon) return;
+
+            const row = Math.floor(emptyIndex / 3);
+            const col = emptyIndex % 3;
+
+            // Komşu karoları kontrol et
+            const neighbors = [];
+            if (row > 0) neighbors.push(emptyIndex - 3); // üst
+            if (row < 2) neighbors.push(emptyIndex + 3); // alt
+            if (col > 0) neighbors.push(emptyIndex - 1); // sol
+            if (col < 2) neighbors.push(emptyIndex + 1); // sağ
+
+            // Hangi komşuya tıklandıysa onu taşı
+            const clickedTiles = neighbors.filter((_, idx) => {
+                const tile = board[neighbors[idx]];
+                return tile !== 0;
+            });
+
+            // İlk tıklanan geçerli komşu karoyu taşı
+            for (let neighbor of neighbors) {
+                if (board[neighbor] !== 0) {
+                    board[emptyIndex] = board[neighbor];
+                    board[neighbor] = 0;
+                    moves++;
+                    document.getElementById('moveCount').textContent = moves;
+                    render();
+                    checkWin();
+                    return;
+                }
+            }
+        }
+
+        function checkWin() {
+            const target = [1, 2, 3, 4, 5, 6, 7, 8, 0];
+            const won = board.every((num, index) => num === target[index]);
+
+            if (won && !gameWon) {
+                gameWon = true;
+                document.getElementById('message').className = 'message success';
+                document.getElementById('message').textContent = 
+                    `🎉 Tebrikler! ${moves} hamlede tamamladın! 🎉`;
+            }
+        }
+
+        function shuffle() {
+            gameStarted = true;
+            gameWon = false;
+            moves = 0;
+            document.getElementById('moveCount').textContent = '0';
+            document.getElementById('message').className = 'message';
+            document.getElementById('message').textContent = 'Karoları kaydırarak sıraya koy!';
+
+            // Çözülebilir bir karışım oluştur (geçerli hamlellerle)
+            board = [1, 2, 3, 4, 5, 6, 7, 8, 0];
+            
+            // Rastgele 100 geçerli hamle yap
+            for (let i = 0; i < 100; i++) {
+                const emptyIndex = board.indexOf(0);
+                const row = Math.floor(emptyIndex / 3);
+                const col = emptyIndex % 3;
+
+                const neighbors = [];
+                if (row > 0) neighbors.push(emptyIndex - 3);
+                if (row < 2) neighbors.push(emptyIndex + 3);
+                if (col > 0) neighbors.push(emptyIndex - 1);
+                if (col < 2) neighbors.push(emptyIndex + 1);
+
+                const randomNeighbor = neighbors[Math.floor(Math.random() * neighbors.length)];
+                board[emptyIndex] = board[randomNeighbor];
+                board[randomNeighbor] = 0;
+            }
+
+            render();
+        }
+
+        function reset() {
+            board = [1, 2, 3, 4, 5, 6, 7, 8, 0];
+            moves = 0;
+            gameStarted = false;
+            gameWon = false;
+            document.getElementById('moveCount').textContent = '0';
+            document.getElementById('message').className = 'message';
+            document.getElementById('message').textContent = 'Oyunu başlatmak için "Karıştır" butonuna tıkla!';
+            render();
+        }
+
+        // İlk durumu göster
+        render();
+    </script>
+</body>
+</html>
+

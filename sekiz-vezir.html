@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sekiz Vezir Problemi</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #6c5ce7 0%, #a29bfe 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 700px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+
+        h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .back-btn {
+            display: inline-block;
+            padding: 10px 20px;
+            background: white;
+            color: #6c5ce7;
+            text-decoration: none;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            font-weight: bold;
+        }
+
+        .back-btn:hover {
+            background: #f0f0f0;
+        }
+
+        .instructions {
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .game-area {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .chess-board {
+            display: grid;
+            grid-template-columns: repeat(8, 1fr);
+            gap: 0;
+            max-width: 500px;
+            margin: 0 auto 30px;
+            border: 5px solid #333;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.3);
+        }
+
+        .square {
+            aspect-ratio: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            user-select: none;
+            position: relative;
+        }
+
+        .square.white {
+            background: #f0d9b5;
+        }
+
+        .square.black {
+            background: #b58863;
+        }
+
+        .square:hover {
+            opacity: 0.8;
+        }
+
+        .square.attacked {
+            background-color: rgba(255, 0, 0, 0.3) !important;
+        }
+
+        .square.has-queen {
+            background-color: rgba(0, 255, 0, 0.3) !important;
+        }
+
+        .controls {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .control-btn {
+            padding: 15px 30px;
+            background: #6c5ce7;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .control-btn:hover {
+            background: #5f3dc4;
+            transform: translateY(-2px);
+        }
+
+        .control-btn.solve {
+            background: #00b894;
+        }
+
+        .control-btn.solve:hover {
+            background: #00a085;
+        }
+
+        .status {
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .queen-count {
+            font-size: 1.5em;
+            color: #333;
+            margin-bottom: 15px;
+        }
+
+        .message {
+            font-size: 1.1em;
+            color: #666;
+            margin-top: 10px;
+        }
+
+        .message.error {
+            color: #dc3545;
+            font-weight: bold;
+        }
+
+        .message.success {
+            color: #28a745;
+            font-weight: bold;
+            font-size: 1.5em;
+        }
+
+        .footer {
+            margin-top: 60px;
+            padding: 40px;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            text-align: center;
+        }
+
+        .footer h3 {
+            color: #6c5ce7;
+            margin-bottom: 20px;
+            font-size: 1.5em;
+        }
+
+        .footer-content {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 30px;
+            margin-top: 20px;
+        }
+
+        .footer-section {
+            padding: 20px;
+        }
+
+        .footer-section h4 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 1.2em;
+        }
+
+        .footer-section p {
+            color: #666;
+            line-height: 1.8;
+            margin-bottom: 8px;
+        }
+
+        .school-info {
+            font-weight: 600;
+            color: #6c5ce7;
+        }
+
+        .teacher-name {
+            font-size: 1.1em;
+            font-weight: bold;
+            color: #a29bfe;
+        }
+
+        .footer-divider {
+            height: 2px;
+            background: linear-gradient(90deg, transparent, #6c5ce7, transparent);
+            margin: 30px 0;
+        }
+
+        .footer-note {
+            font-style: italic;
+            color: #888;
+            margin-top: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .square {
+                font-size: 1.8em;
+            }
+            .footer {
+                padding: 30px 20px;
+            }
+            .footer-content {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <a href="index.html" class="back-btn">← Ana Menü</a>
+        
+        <div class="header">
+            <h1>♛ Sekiz Vezir Problemi</h1>
+        </div>
+
+        <div class="instructions">
+            <h3>📋 Oyun Kuralları:</h3>
+            <p>• Satranç tahtasına 8 tane vezir yerleştir.</p>
+            <p>• Hiçbir vezir diğer bir veziri tehdit etmemeli.</p>
+            <p>• Vezirler yatay, dikey ve çapraz hareket edebilir.</p>
+            <p>• <strong>İpucu:</strong> Her sütun ve her satırda sadece bir vezir olmalı!</p>
+        </div>
+
+        <div class="game-area">
+            <div class="chess-board" id="board"></div>
+
+            <div class="controls">
+                <button class="control-btn" onclick="clear()">🗑️ Temizle</button>
+                <button class="control-btn solve" onclick="solveAuto()">🤖 Çöz</button>
+            </div>
+        </div>
+
+        <div class="status">
+            <div class="queen-count">Yerleştirilen Vezir: <span id="queenCount">0</span>/8</div>
+            <div class="message" id="message">Karelere tıklayarak vezir yerleştir!</div>
+        </div>
+
+        <div class="footer">
+            <h3>📚 Proje Hakkında</h3>
+            <div class="footer-divider"></div>
+            
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h4>🏫 Okul</h4>
+                    <p class="school-info">Kariyer Koleji</p>
+                    <p class="school-info">İlköğretim Kampüsü</p>
+                    <p>Yeni Batı, Erciyes Cd. No:35/A</p>
+                    <p>06370 Yenimahalle/Ankara</p>
+                    <p>☎️ (0312) 552 12 06</p>
+                </div>
+
+                <div class="footer-section">
+                    <h4>👩‍🏫 Ders Bilgileri</h4>
+                    <p><strong>Ders:</strong> AIB (Yapay Zeka)</p>
+                    <p><strong>Öğretmen:</strong></p>
+                    <p class="teacher-name">Şebnem Ayan</p>
+                </div>
+
+                <div class="footer-section">
+                    <h4>🎯 Proje Amacı</h4>
+                    <p>Bu oyunlar, klasik yapay zeka problemlerini interaktif ve eğlenceli bir şekilde öğrenmek için geliştirilmiştir.</p>
+                    <p>Öğrenciler bu oyunlarla problem çözme, algoritmik düşünme ve planlama becerilerini geliştirir.</p>
+                </div>
+            </div>
+
+            <div class="footer-divider"></div>
+            <p class="footer-note">
+                Bu eğitim materyali Kariyer Koleji AIB dersi kapsamında hazırlanmıştır. 
+                Tüm oyunlar eğitim amaçlıdır ve ücretsiz kullanıma açıktır.
+            </p>
+        </div>
+    </div>
+
+    <script>
+        let board = Array(8).fill(null).map(() => Array(8).fill(false));
+        let queenCount = 0;
+
+        function renderBoard() {
+            const boardEl = document.getElementById('board');
+            boardEl.innerHTML = '';
+
+            const attacked = getAttackedSquares();
+
+            for (let row = 0; row < 8; row++) {
+                for (let col = 0; col < 8; col++) {
+                    const square = document.createElement('div');
+                    square.className = 'square';
+                    square.className += (row + col) % 2 === 0 ? ' white' : ' black';
+                    
+                    if (board[row][col]) {
+                        square.textContent = '♛';
+                        square.classList.add('has-queen');
+                    } else if (attacked[row][col]) {
+                        square.classList.add('attacked');
+                    }
+
+                    square.onclick = () => toggleQueen(row, col);
+                    boardEl.appendChild(square);
+                }
+            }
+
+            document.getElementById('queenCount').textContent = queenCount;
+        }
+
+        function getAttackedSquares() {
+            const attacked = Array(8).fill(null).map(() => Array(8).fill(false));
+
+            for (let row = 0; row < 8; row++) {
+                for (let col = 0; col < 8; col++) {
+                    if (board[row][col]) {
+                        // Yatay ve dikey
+                        for (let i = 0; i < 8; i++) {
+                            attacked[row][i] = true;
+                            attacked[i][col] = true;
+                        }
+
+                        // Çaprazlar
+                        for (let i = -7; i <= 7; i++) {
+                            if (row + i >= 0 && row + i < 8 && col + i >= 0 && col + i < 8) {
+                                attacked[row + i][col + i] = true;
+                            }
+                            if (row + i >= 0 && row + i < 8 && col - i >= 0 && col - i < 8) {
+                                attacked[row + i][col - i] = true;
+                            }
+                        }
+                    }
+                }
+            }
+
+            return attacked;
+        }
+
+        function isValidPlacement(row, col) {
+            // Bu pozisyonda vezir olup olmadığını kontrol et
+            const tempBoard = board.map(r => [...r]);
+            tempBoard[row][col] = false;
+
+            for (let r = 0; r < 8; r++) {
+                for (let c = 0; c < 8; c++) {
+                    if (tempBoard[r][c]) {
+                        // Aynı satır veya sütun
+                        if (r === row || c === col) return false;
+                        
+                        // Aynı çapraz
+                        if (Math.abs(r - row) === Math.abs(c - col)) return false;
+                    }
+                }
+            }
+
+            return true;
+        }
+
+        function toggleQueen(row, col) {
+            if (board[row][col]) {
+                board[row][col] = false;
+                queenCount--;
+            } else {
+                if (queenCount >= 8) {
+                    showMessage('Maksimum 8 vezir yerleştirebilirsin!', 'error');
+                    return;
+                }
+
+                // Tehdit altındaki karelere vezir yerleştirilemez
+                const attacked = getAttackedSquares();
+                if (attacked[row][col]) {
+                    showMessage('Bu kare tehdit altında! Başka bir yere yerleştir.', 'error');
+                    return;
+                }
+
+                board[row][col] = true;
+                queenCount++;
+            }
+
+            renderBoard();
+            checkSolution();
+        }
+
+        function checkSolution() {
+            if (queenCount !== 8) {
+                showMessage('Karelere tıklayarak vezir yerleştir!', '');
+                return;
+            }
+
+            // Tüm vezirlerin güvenli olup olmadığını kontrol et
+            for (let row = 0; row < 8; row++) {
+                for (let col = 0; col < 8; col++) {
+                    if (board[row][col]) {
+                        if (!isValidPlacement(row, col)) {
+                            showMessage('Bazı vezirler birbirini tehdit ediyor! Kırmızı kareler tehdit altında.', 'error');
+                            return;
+                        }
+                    }
+                }
+            }
+
+            showMessage('🎉 Tebrikler! Problemi başarıyla çözdün! 🎉', 'success');
+        }
+
+        function showMessage(msg, type) {
+            const msgEl = document.getElementById('message');
+            msgEl.textContent = msg;
+            msgEl.className = 'message ' + type;
+        }
+
+        function clear() {
+            board = Array(8).fill(null).map(() => Array(8).fill(false));
+            queenCount = 0;
+            showMessage('Karelere tıklayarak vezir yerleştir!', '');
+            renderBoard();
+        }
+
+        function solveAuto() {
+            clear();
+            
+            // Backtracking algoritması
+            function solve(col) {
+                if (col >= 8) return true;
+
+                for (let row = 0; row < 8; row++) {
+                    board[row][col] = true;
+                    queenCount++;
+
+                    if (isValidPlacement(row, col) && solve(col + 1)) {
+                        return true;
+                    }
+
+                    board[row][col] = false;
+                    queenCount--;
+                }
+
+                return false;
+            }
+
+            if (solve(0)) {
+                showMessage('🤖 Çözüm bulundu! Bu klasik bir çözümdür.', 'success');
+                renderBoard();
+            }
+        }
+
+        // İlk render
+        renderBoard();
+    </script>
+</body>
+</html>
+
