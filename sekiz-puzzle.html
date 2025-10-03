@@ -364,16 +364,9 @@
                 tile.className = num === 0 ? 'tile empty' : 'tile number';
                 tile.textContent = num === 0 ? '' : num;
                 
-                if (num === 0) {
-                    // Boş kare, etrafındaki karoları hareket ettir
+                if (num !== 0) {
+                    // Sadece sayılı karolara tıklanabilir
                     tile.onclick = () => moveTile(index);
-                } else {
-                    tile.onclick = () => {
-                        const emptyIndex = board.indexOf(0);
-                        if (isAdjacent(index, emptyIndex)) {
-                            moveTile(emptyIndex);
-                        }
-                    };
                 }
 
                 puzzle.appendChild(tile);
@@ -390,37 +383,24 @@
                    (Math.abs(col1 - col2) === 1 && row1 === row2);
         }
 
-        function moveTile(emptyIndex) {
+        function moveTile(tileIndex) {
             if (!gameStarted || gameWon) return;
 
-            const row = Math.floor(emptyIndex / 3);
-            const col = emptyIndex % 3;
-
-            // Komşu karoları kontrol et
-            const neighbors = [];
-            if (row > 0) neighbors.push(emptyIndex - 3); // üst
-            if (row < 2) neighbors.push(emptyIndex + 3); // alt
-            if (col > 0) neighbors.push(emptyIndex - 1); // sol
-            if (col < 2) neighbors.push(emptyIndex + 1); // sağ
-
-            // Hangi komşuya tıklandıysa onu taşı
-            const clickedTiles = neighbors.filter((_, idx) => {
-                const tile = board[neighbors[idx]];
-                return tile !== 0;
-            });
-
-            // İlk tıklanan geçerli komşu karoyu taşı
-            for (let neighbor of neighbors) {
-                if (board[neighbor] !== 0) {
-                    board[emptyIndex] = board[neighbor];
-                    board[neighbor] = 0;
-                    moves++;
-                    document.getElementById('moveCount').textContent = moves;
-                    render();
-                    checkWin();
-                    return;
-                }
+            const emptyIndex = board.indexOf(0);
+            
+            // Tıklanan karo boş karenin yanında mı?
+            if (!isAdjacent(tileIndex, emptyIndex)) {
+                return; // Değilse hiçbir şey yapma
             }
+
+            // Karoyu boş kareyle değiştir
+            board[emptyIndex] = board[tileIndex];
+            board[tileIndex] = 0;
+            
+            moves++;
+            document.getElementById('moveCount').textContent = moves;
+            render();
+            checkWin();
         }
 
         function checkWin() {

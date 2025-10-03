@@ -265,7 +265,7 @@
             <div class="chess-board" id="board"></div>
 
             <div class="controls">
-                <button class="control-btn" onclick="clear()">🗑️ Temizle</button>
+                <button class="control-btn" onclick="clearBoard()">🗑️ Temizle</button>
                 <button class="control-btn solve" onclick="solveAuto()">🤖 Çöz</button>
             </div>
         </div>
@@ -442,7 +442,7 @@
             msgEl.className = 'message ' + type;
         }
 
-        function clear() {
+        function clearBoard() {
             board = Array(8).fill(null).map(() => Array(8).fill(false));
             queenCount = 0;
             showMessage('Karelere tıklayarak vezir yerleştir!', '');
@@ -450,7 +450,7 @@
         }
 
         function solveAuto() {
-            clear();
+            clearBoard();
             
             // Backtracking algoritması
             function solve(col) {
